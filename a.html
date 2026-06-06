@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I love you so much❤️</title>
+    
+    <!-- External Scripts for UI and Confetti -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --rose: #ff4d6d;
+            --deep: #590d22;
+        }
+
+        /* Basic Setup */
+        body {
+            background: #fff0f3;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            overflow: hidden; /* Keeps everything on one screen */
+            height: 100vh;
+            width: 100vw;
+            color: var(--deep);
+            transition: background 0.8s ease;
+        }
+
+        /* Floating Animation for Photos */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        /* Layout Layers */
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .scene-container {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Scenes Styles */
+        .scene {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .scene.active {
+            display: flex;
+            animation: fadeIn 0.8s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Beautiful Glass Effect Boxes */
+        .glass {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            border: 2px solid white;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        /* Polaroid Photo Style */
+        .photo-card {
+            background: white;
+            padding: 12px 12px 40px 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            border: 1px solid #eee;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .photo-card:hover {
+            transform: scale(1.1) rotate(0deg) !important;
+            z-index: 100;
+            animation-play-state: paused;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 2px;
+        }
+
+        /* Buttons */
+        .btn-main {
+            background: var(--rose);
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 800;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s;
+            box-shadow: 0 8px 15px rgba(255, 77, 109, 0.3);
+            border: none;
+        }
+        .btn-main:hover { transform: scale(1.1); filter: brightness(1.1); }
+        
+        .cursive { font-family: 'Dancing Script', cursive; }
+
+        /* Zoom Modal */
+        #modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .anime-scroll {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            width: 100%;
+            max-width: 1000px;
+            padding: 20px;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body onclick="clickMagic(event)">
+
+    <!-- Particle Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Zoom Modal -->
+    <div id="modal" onclick="this.style.display='none'">
+        <img src="" id="modal-img" class="max-h-[85vh] max-w-[85vw] border-4 border-white shadow-2xl">
+    </div>
+
+    <div class="scene-container">
+        
+        <!-- SCENE 1: WELCOME -->
+        <section id="scene-1" class="scene active">
+            <div class="photo-card mb-8" style="width: 280px;" onclick="zoom(CONFIG.welcomeImage)">
+                <img id="img-welcome" src="">
+                <p class="text-[10px] mt-2 opacity-30 font-bold">CLICK TO ZOOM</p>
+                <p class="cursive text-2xl mt-2">For you, Belle</p>
+            </div>
+            <h1 class="text-6xl md:text-8xl font-black mb-6">Henlo!</h1>
+            <button onclick="nextScene(2)" class="btn-main">Open it up ai 💝</button>
+        </section>
+
+        <!-- SCENE 2: PSMB -->
+        <section id="scene-2" class="scene">
+            <div class="glass p-8 md:p-12 max-w-4xl flex flex-col md:flex-row items-center gap-8 mx-4">
+                <div class="relative w-[250px] h-[300px]">
+                    <div class="photo-card absolute top-0 left-0" style="width: 180px;" onclick="zoom(CONFIG.psmbImage1)">
+                        <img id="img-psmb-1" src="">
+                    </div>
+                    <div class="photo-card absolute bottom-0 right-0" style="width: 180px;" onclick="zoom(CONFIG.psmbImage2)">
+                        <img id="img-psmb-2" src="">
+                    </div>
+                </div>
+                <div class="text-left">
+                    <h2 class="text-rose font-bold uppercase tracking-widest text-sm">Achievement Unlocked</h2>
+                    <h1 class="text-5xl font-black mb-6">Congrats on PSMB! 🏆</h1>
+                    <p class="text-lg mb-8"> YEY, your graduating now, Hope for success and you deserve passing coz you worked so hard, I'm so proud of you ai!</p>
+                    <button onclick="popConfetti(); nextScene(3)" class="btn-main">Anime Marathon Time! ⚔️</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCENE 3: ANIME -->
+        <section id="scene-3" class="scene">
+            <h1 class="text-5xl md:text-7xl font-black mb-4 text-white drop-shadow-lg">Our Anime Era</h1>
+            <p class="cursive text-3xl text-rose mb-10">Click a memory to expand</p>
+            <div id="anime-gallery" class="anime-scroll mx-auto"></div>
+            <button onclick="nextScene(4)" class="btn-main mt-10">Let's Celebrate! 🍰</button>
+        </section>
+
+        <!-- SCENE 4: BIRTHDAY -->
+        <section id="scene-4" class="scene">
+            <h1 class="text-7xl md:text-9xl font-black mb-10">Happy Birthday!</h1>
+            <div class="glass p-8 flex flex-col md:flex-row items-center gap-10 max-w-5xl mx-4">
+                <div class="text-center cursor-pointer group" onclick="finalParty()">
+                    <div class="text-[120px] group-hover:scale-110 transition-transform">🎁</div>
+                    <p class="font-bold text-rose">CLICK TO OPEN</p>
+                </div>
+                <div class="text-left">
+                    <h3 class="text-3xl font-bold mb-4 cursive text-rose">My Love, Belle</h3>
+                    <p class="text-lg mb-6">Happy Birthday,ai! Happy birthday sorry for late effort, I love you so much, thank you for inviting me EK and watching with me I love you so much💖.</p>
+                    <div class="photo-card" style="width: 220px;" onclick="zoom(CONFIG.birthdayImage)">
+                        <img id="img-birthday" src="">
+                    </div>
+                </div>
+            </div>
+            <button onclick="nextScene(5)" class="btn-main mt-10">Letter for you❤️</button>
+        </section>
+
+        <!-- SCENE 5: LETTER -->
+        <section id="scene-5" class="scene">
+            <div class="glass p-10 md:p-16 max-w-2xl mx-4 text-center">
+                <div class="cursive text-5xl text-rose mb-8">Belle,</div>
+                <p class="text-xl leading-loose text-left mb-10">
+                    Watching anime with you, cheering for everyday, and celebrating your birthday celebration are one of my favorite memories. Thank you for everything support, comfort, love, warmth and so on. Happy Birthday, Ai! and I Loveeeeeeeee youuu soo soo soo so much💖
+                </p>
+                <div class="flex justify-between items-end border-t pt-8">
+                    <div class="text-left">
+                        <p class="text-xs uppercase font-bold opacity-40">Forever Yours,</p>
+                        <p class="cursive text-4xl">Ai</p>
+                    </div>
+                    <div class="text-6xl animate-bounce">💖</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // CONFIGURATION (File names must match your folder in VSC)
+        const CONFIG = {
+            welcomeImage: "jpeg 1.jpg",      
+            psmbImage1:   "jpeg2.png",      
+            psmbImage2:   "jpeg3.png",      
+            birthdayImage: "celebrate.jpg", 
+            animePhotos: [
+                "anime1.jfif",
+                "anime2.png",
+                "anime3.png",
+                "anime4.jfif",
+                "anime5.png"
+            ]
+        };
+
+        // Initialize App
+        function init() {
+            document.getElementById('img-welcome').src = CONFIG.welcomeImage;
+            document.getElementById('img-psmb-1').src = CONFIG.psmbImage1;
+            document.getElementById('img-psmb-2').src = CONFIG.psmbImage2;
+            document.getElementById('img-birthday').src = CONFIG.birthdayImage;
+
+            const gallery = document.getElementById('anime-gallery');
+            CONFIG.animePhotos.forEach((url, index) => {
+                const card = document.createElement('div');
+                card.className = "photo-card flex-shrink-0";
+                card.style.width = "220px";
+                card.onclick = () => zoom(url);
+                card.innerHTML = `<img src="${url}"><p class="text-xs mt-2 opacity-50 font-bold">CLICK TO ZOOM</p>`;
+                gallery.appendChild(card);
+            });
+        }
+        init();
+
+        // Scene Navigation
+        function nextScene(num) {
+            // Change background based on scene
+            if(num === 3) {
+                document.body.style.background = "#020617"; // Dark for anime mode
+                mode = 'slayer';
+            } else {
+                document.body.style.background = "#fff0f3"; // Pink for love mode
+                mode = 'love';
+            }
+            
+            document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+            document.getElementById(`scene-${num}`).classList.add('active');
+        }
+
+        // Image Zoom Logic
+        function zoom(src) {
+            document.getElementById('modal-img').src = src;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        // Particle System Logic
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mode = 'love';
+
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+
+        class Particle {
+            constructor() { this.init(); }
+            init() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 8 + 4;
+                this.speedY = Math.random() * 0.8 + 0.2;
+                this.color = mode === 'love' ? '#ff4d6d' : '#00d4ff';
+            }
+            update() { this.y -= this.speedY; if (this.y < -20) this.init(); }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = 0.3;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size/2, 0, Math.PI*2);
+                ctx.fill();
+            }
+        }
+
+        for(let i=0; i<40; i++) particles.push(new Particle());
+        function animate() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Interactive Magic
+        function clickMagic(e) {
+            confetti({ 
+                particleCount: 15, 
+                startVelocity: 25,
+                origin: { x: e.clientX/window.innerWidth, y: e.clientY/window.innerHeight },
+                colors: mode === 'love' ? ['#ff4d6d'] : ['#00d4ff']
+            });
+        }
+
+        function popConfetti() { confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } }); }
+
+        function finalParty() {
+            popConfetti();
+            const end = Date.now() + 5000;
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 } });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 } });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+    </script>
+</body>
+</html>
